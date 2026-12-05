@@ -1,3 +1,5 @@
+@use '../../common';
+
 .Blog {
   ul {
     list-style: none;
@@ -11,6 +13,19 @@
 
     .Header {
       margin: 0 0 5px;
+    }
+
+    @media (width >= common.$desktop) {
+      max-width: 65%;
+
+      &:nth-of-type(even) {
+        margin-left: auto;
+
+        &,
+        .Paragraph {
+          text-align: right;
+        }
+      }
     }
   }
 
