@@ -1,16 +1,21 @@
+import { readdirSync } from 'node:fs'
+
 import react from '@vitejs/plugin-react'
 import { marked } from 'marked'
 import { Plugin, defineConfig } from 'vite'
 
 import { PAGES } from './src/routes/pages.ts'
-import { POSTS } from './src/routes/posts.ts'
+
+const POSTS_DIR = new URL('./src/posts/', import.meta.url)
 
 const SITE_ORIGIN = 'https://gregweisbrod.com'
 
 function renderSitemap(): string {
   const paths = [
     ...PAGES.map(({ path }) => path),
-    ...POSTS.map(({ slug }) => `/blog/${slug}`),
+    ...readdirSync(POSTS_DIR)
+      .filter((file) => file.endsWith('.md'))
+      .map((file) => `/blog/${file.slice(0, -'.md'.length)}`),
   ]
   const urls = paths
     .map((path) => `  <url>\n    <loc>${SITE_ORIGIN}${path}</loc>\n  </url>`)
@@ -41,8 +46,31 @@ function sitemap(): Plugin {
   }
 }
 
-// Compiles each .md import to its HTML string at build time, so the parser
-// never ships to the browser.
+// Each line of the front matter is `key: value`; the value runs to the end
+// of the line, so it may contain colons.
+async function compilePost(source: string, id: string) {
+  const match = /^---\n([\s\S]*?)\n---\n/.exec(source)
+  if (!match) {
+    throw new Error(`${id}: missing --- front matter ---`)
+  }
+  const meta = Object.fromEntries(
+    match[1].split('\n').map((line) => {
+      const colon = line.indexOf(':')
+      return [line.slice(0, colon).trim(), line.slice(colon + 1).trim()]
+    }),
+  )
+  const { title, date, summary } = meta
+  if (!title || !summary || !/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) {
+    throw new Error(
+      `${id}: front matter needs title, summary and a YYYY-MM-DD date`,
+    )
+  }
+  const html = await marked.parse(source.slice(match[0].length))
+  return { title, date, summary, html }
+}
+
+// Compiles each .md import to its front matter plus HTML at build time, so
+// the parser never ships to the browser.
 function markdown(): Plugin {
   return {
     name: 'markdown',
@@ -50,8 +78,8 @@ function markdown(): Plugin {
       if (!id.endsWith('.md')) {
         return null
       }
-      const html = await marked.parse(code)
-      return { code: `export default ${JSON.stringify(html)}`, map: null }
+      const post = await compilePost(code, id)
+      return { code: `export default ${JSON.stringify(post)}`, map: null }
     },
   }
 }

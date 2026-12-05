@@ -1,3 +1,9 @@
+---
+title: Claude teaches me things. Now I actually remember them.
+date: 2026-12-05
+summary: A Claude plugin that turns what Claude just taught you into good Anki flashcards, in the right deck and in teaching order.
+---
+
 I learn a lot from Claude. Some of it is about evals, some about retrieval, and some is Spanish. Most of it is gone a week later. The explanation was good and I understood it, but nothing made me see it again, so I forgot it.
 
 Anki fixes the forgetting. It has always been the best tool for remembering things, and I have never kept up with it, because writing good flashcards is real work. A bad card (vague, too broad, with an answer you can't recall word for word) is worse than no card, because you fail it every few days until you give up on the deck.
