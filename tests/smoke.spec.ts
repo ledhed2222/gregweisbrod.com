@@ -1,6 +1,7 @@
 import { Page, expect, test } from '@playwright/test'
 
 import { PAGES } from '../src/routes/pages'
+import { POSTS } from '../src/routes/posts'
 
 // Collects anything the browser would consider a genuine problem: console
 // errors and uncaught exceptions. Returns the live array; assert on it last.
@@ -36,6 +37,32 @@ for (const { path, routeName } of PAGES) {
     expect(problems).toEqual([])
   })
 }
+
+for (const { slug, title } of POSTS) {
+  test(`post ${slug} loads directly with no console errors`, async ({
+    page,
+  }) => {
+    const problems = collectProblems(page)
+
+    await page.goto(`/blog/${slug}`)
+    await expect(
+      page.getByRole('heading', { level: 1, name: title }),
+    ).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Blog' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+
+    expect(problems).toEqual([])
+  })
+}
+
+test('an unknown post slug renders the not-found page', async ({ page }) => {
+  await page.goto('/blog/definitely-not-a-real-post')
+  await expect(
+    page.getByRole('heading', { name: 'Page not found' }),
+  ).toBeVisible()
+})
 
 test('navigating through every page in turn produces no console errors', async ({
   page,

@@ -19,6 +19,7 @@
     "eslint-plugin-prettier": "^5.5.7",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
+    "marked": "^18.4.0",
     "prettier": "^3.10.1",
     "sass": "^1.108.2",
     "stylelint": "^18.1.0",

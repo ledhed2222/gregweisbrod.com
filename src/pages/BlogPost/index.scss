@@ -1,0 +1,65 @@
+@use '../../common';
+
+.BlogPost {
+  text-align: left;
+  max-width: 720px;
+  margin: 0 auto;
+
+  .Header {
+    margin: 0 0 10px;
+  }
+
+  time {
+    opacity: 0.7;
+  }
+
+  .BlogPostBody {
+    font-size: 18px;
+    line-height: 30px;
+
+    h2 {
+      font-size: 23px;
+      font-weight: normal;
+      margin: 40px 0 10px;
+    }
+
+    p,
+    ul {
+      margin: 20px 0;
+    }
+
+    li {
+      margin: 0 0 10px;
+    }
+
+    a {
+      @include common.link;
+    }
+
+    code {
+      font-size: 15px;
+    }
+
+    img,
+    video,
+    iframe {
+      display: block;
+      max-width: 100%;
+      margin: 20px auto;
+    }
+
+    iframe {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+    }
+
+    pre {
+      overflow-x: auto;
+      padding: 15px;
+      line-height: 20px;
+      background-color: rgb(0 0 0 / 25%);
+      border-radius: 4px;
+    }
+  }
+}
