@@ -13,13 +13,25 @@ export default function Blog() {
     <div className="Blog">
       <Header>Blog</Header>
       <ul>
-        {POSTS.map(({ slug, title, date, summary }) => (
+        {POSTS.map(({ slug, title, date, summary, image }) => (
           <li key={slug}>
-            <Header as="h2" className="small">
-              <InternalLink to={`/blog/${slug}`}>{title}</InternalLink>
-            </Header>
-            <FormattedDate date={date} />
-            <Paragraph>{summary}</Paragraph>
+            {image && (
+              <InternalLink to={`/blog/${slug}`}>
+                <img
+                  src={image.src}
+                  className="BlogEntryImg"
+                  alt={image.alt}
+                  loading="lazy"
+                />
+              </InternalLink>
+            )}
+            <div className="BlogEntryCopy">
+              <Header as="h2" className="small">
+                <InternalLink to={`/blog/${slug}`}>{title}</InternalLink>
+              </Header>
+              <FormattedDate date={date} />
+              <Paragraph>{summary}</Paragraph>
+            </div>
           </li>
         ))}
       </ul>

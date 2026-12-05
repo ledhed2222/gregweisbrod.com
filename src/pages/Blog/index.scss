@@ -8,24 +8,50 @@
   }
 
   li {
+    display: flex;
+    align-items: center;
+    gap: 40px;
     text-align: left;
-    margin: 0 0 40px;
+    margin: 0 0 50px;
+
+    @media (width >= common.$desktop) {
+      &:nth-of-type(even) {
+        flex-direction: row-reverse;
+
+        // With no image the copy sits alone on the right, so align it there.
+        .BlogEntryCopy:only-child {
+          &,
+          .Paragraph {
+            text-align: right;
+          }
+        }
+      }
+    }
+  }
+
+  .BlogEntryImg {
+    display: block;
+    width: 320px;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 4px;
+
+    @media (width < common.$tablet) {
+      display: none;
+    }
+  }
+
+  .BlogEntryCopy {
+    flex: 1;
+
+    @media (width >= common.$desktop) {
+      &:only-child {
+        flex: 0 1 65%;
+      }
+    }
 
     .Header {
       margin: 0 0 5px;
-    }
-
-    @media (width >= common.$desktop) {
-      max-width: 65%;
-
-      &:nth-of-type(even) {
-        margin-left: auto;
-
-        &,
-        .Paragraph {
-          text-align: right;
-        }
-      }
     }
   }
 }

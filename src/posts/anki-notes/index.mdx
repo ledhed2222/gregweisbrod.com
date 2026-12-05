@@ -1,8 +1,17 @@
----
-title: Claude teaches me things. Now I actually remember them.
-date: 2026-12-05
-summary: A Claude plugin that turns what Claude just taught you into good Anki flashcards, in the right deck and in teaching order.
----
+import card from './card.webp'
+import demo from './demo.mp4'
+import header from './header.webp'
+
+export const meta = {
+  title: 'Claude teaches me things. Now I actually remember them.',
+  date: '2026-12-05',
+  summary:
+    'A Claude plugin that turns what Claude just taught you into good Anki flashcards, in the right deck and in teaching order.',
+  image: {
+    src: header,
+    alt: 'Placeholder header image for the anki-notes post',
+  },
+}
 
 I learn a lot from Claude. Some of it is about evals, some about retrieval, and some is Spanish. Most of it is gone a week later. The explanation was good and I understood it, but nothing made me see it again, so I forgot it.
 
@@ -13,6 +22,16 @@ So I built **anki-notes**: a Claude plugin that turns what Claude just taught yo
 ## What it does
 
 When Claude explains something, the plugin writes flashcards from the explanation and adds them to your real Anki collection through AnkiWeb. They're waiting on your phone at your next review.
+
+<figure>
+  <img
+    src={card}
+    alt="Placeholder for a screenshot of a card in Anki on a phone"
+  />
+  <figcaption>
+    Placeholder: a card Claude wrote, as it shows up in Anki on my phone.
+  </figcaption>
+</figure>
 
 It has two parts:
 
@@ -29,6 +48,8 @@ Using it looks like this:
 - **"Make a card for that."** That's all you have to say.
 - **Or don't say anything.** You can set a deck to Automatic, and then Claude adds cards whenever it explains something in that deck's subject, telling you in one line what it added. Or set the deck to Ask, and Claude ends its reply with something like "2 possible cards for Spanish: … add them?"
 - **"Set up a deck for Spanish."** Claude asks you seven quick questions (why you're learning it, what you already know, whether you need to understand it or produce it, how you want studying it to feel) and then proposes a complete deck: its scope, its stages, a note type that fits the subject, and two or three visual themes to pick from.
+
+<Video src={demo} controls muted playsInline />
 
 ## Why it's cool
 

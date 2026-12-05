@@ -4,10 +4,16 @@
   width: 100%;
   border-bottom: 1px solid common.$text-color;
 
+  // Nav links skip the shared underline; only the current page has one.
+  a {
+    text-decoration: none;
+  }
+
   // Added by NavLink to the current page's link.
   .active {
     color: common.$text-color;
     text-decoration: underline;
+    text-decoration-color: common.$text-color;
   }
 
   ul {

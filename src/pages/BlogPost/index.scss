@@ -1,61 +1,175 @@
 @use '../../common';
 
-.BlogPost {
-  text-align: left;
-  max-width: 720px;
-  margin: 0 auto;
+// Text keeps a readable measure; media breaks out wider than it.
+$text-width: 680px;
+$media-width: 900px;
 
-  .Header {
-    margin: 0 0 10px;
+.BlogPost {
+  width: 100%;
+  max-width: $media-width;
+  margin: 0 auto;
+  padding: 20px 0 80px;
+  text-align: left;
+
+  .BlogPostImg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 5 / 2;
+    object-fit: cover;
+    border-radius: 6px;
+    margin: 0 0 48px;
   }
 
-  .BlogPostBody {
+  > .Header,
+  > .FormattedDate {
+    width: 100%;
+    max-width: $text-width;
+    margin-inline: auto;
+  }
+
+  > .Header {
+    margin-block: 0 14px;
+    font-size: 44px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+
+    @media (width < common.$tablet) {
+      font-size: 32px;
+    }
+  }
+
+  > .FormattedDate {
+    display: block;
+    margin-bottom: 24px;
+    color: common.$text-color-muted;
+    opacity: 1;
+  }
+}
+
+.BlogPostBody {
+  font-size: 19px;
+  line-height: 1.65;
+
+  @media (width < common.$tablet) {
     font-size: 18px;
-    line-height: 30px;
+  }
 
-    h2 {
-      font-size: 23px;
-      font-weight: normal;
-      margin: 40px 0 10px;
+  > * {
+    max-width: $text-width;
+    margin-inline: auto;
+  }
+
+  // Media gets the full column. marked wraps a lone <img> or <video> in a <p>.
+  > figure,
+  > iframe,
+  > video,
+  > p:has(> img, > video, > iframe) {
+    max-width: none;
+    margin-block: 40px;
+  }
+
+  // Each heading sits on a rule, with a short pink lead-in at its start.
+  h2 {
+    position: relative;
+    padding-bottom: 14px;
+    margin-top: 64px;
+    margin-bottom: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 12%);
+    color: common.$text-color;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+
+    &::after {
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 48px;
+      height: 3px;
+      background-color: common.$link-color;
+      content: '';
     }
 
-    p,
-    ul {
-      margin: 20px 0;
+    @media (width < common.$tablet) {
+      font-size: 25px;
     }
+  }
 
-    li {
-      margin: 0 0 10px;
-    }
+  p,
+  ul,
+  ol,
+  pre,
+  blockquote {
+    margin-top: 20px;
+    margin-bottom: 0;
+  }
 
-    a {
-      @include common.link;
+  strong {
+    color: common.$text-color;
+    font-weight: 600;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.3em;
+  }
+
+  li {
+    margin: 0 0 10px;
+    padding-left: 0.3em;
+
+    &::marker {
+      color: common.$link-color;
     }
+  }
+
+  blockquote {
+    padding-left: 20px;
+    border-left: 3px solid common.$link-color;
+    color: common.$text-color;
+  }
+
+  img,
+  video,
+  iframe {
+    display: block;
+    width: 100%;
+    border-radius: 6px;
+  }
+
+  iframe {
+    aspect-ratio: 16 / 9;
+    border: 0;
+  }
+
+  figure {
+    margin-inline: auto;
+  }
+
+  figcaption {
+    max-width: $text-width;
+    margin: 12px auto 0;
+    color: common.$text-color-muted;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  code {
+    font-size: 0.85em;
+  }
+
+  pre {
+    overflow-x: auto;
+    padding: 18px 20px;
+    line-height: 1.5;
+    background-color: common.$surface-color;
+    border: 1px solid rgb(255 255 255 / 6%);
+    border-radius: 6px;
 
     code {
-      font-size: 15px;
-    }
-
-    img,
-    video,
-    iframe {
-      display: block;
-      max-width: 100%;
-      margin: 20px auto;
-    }
-
-    iframe {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border: 0;
-    }
-
-    pre {
-      overflow-x: auto;
-      padding: 15px;
-      line-height: 20px;
-      background-color: rgb(0 0 0 / 25%);
-      border-radius: 4px;
+      font-size: 14px;
     }
   }
 }

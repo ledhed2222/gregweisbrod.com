@@ -1,18 +1,25 @@
 $text-color: white;
+$text-color-soft: #d7dae0;
+$text-color-muted: #9aa0ab;
 $link-color: pink;
 $link-color-subtle: rgba($link-color, 0.2);
 $bg-color: #282c34;
+$surface-color: #21252b;
 $font-family:
   -apple-system, blinkmacsystemfont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
   'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
 $tablet: 600px;
 $desktop: 900px;
 
+// Always underlined, faintly, so a link never relies on color alone.
 @mixin link {
   color: $link-color;
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: $link-color-subtle;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 
   &:hover {
-    text-decoration: underline;
+    text-decoration-color: $link-color;
   }
 }
