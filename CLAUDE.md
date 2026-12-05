@@ -10,6 +10,7 @@ npm run typecheck  # tsc -p tsconfig.json && tsc -p tsconfig.node.json
 npm run lint       # eslint .
 npm run stylelint  # stylelint on src/**/*.scss
 npm run htmlhint   # htmlhint on index.html, the only HTML source
+npm run prettier   # prettier --check . (CI runs it; --write to fix)
 npm run test       # playwright test (integration; builds + previews first)
 npm run build      # npm run typecheck && vite build -> build/
 npm run preview    # serve the production build
@@ -23,11 +24,11 @@ Playwright's `webServer` runs `npm run build && npm run preview`, so tests hit t
 
 Locator gotcha: Playwright's text engine does not match inside `<noscript>`, so `getByText` finds nothing there even when the element is present and visible — locate by id or CSS instead.
 
-CI (Node 24) runs eslint, stylelint, htmlhint, and typecheck in `.github/workflows/lint.yml` and the integration tests in `.github/workflows/test.yml`; both run on every pull request, and the test workflow re-runs on each push to a PR branch (the `pull_request` event's `synchronize` type) with `concurrency` cancelling the superseded run. The `master` ruleset requires the `Lint` and `Integration tests` checks by job name, so renaming either job blocks every merge. CodeQL runs separately in `.github/workflows/codeql.yml` and is not required.
+CI (Node 24) runs eslint, stylelint, htmlhint, prettier, and typecheck in `.github/workflows/lint.yml` and the integration tests in `.github/workflows/test.yml`; both run on every pull request, and the test workflow re-runs on each push to a PR branch (the `pull_request` event's `synchronize` type) with `concurrency` cancelling the superseded run. The `master` ruleset requires the `Lint` and `Integration tests` checks by job name, so renaming either job blocks every merge. CodeQL runs separately in `.github/workflows/codeql.yml` and is not required.
 
 `eslint.config.js` must keep ignoring `test-results/`, `playwright-report/`, and `blob-report/`. Flat config does not read `.gitignore`, and linting the trace-viewer bundles inside `playwright-report/` hangs eslint for minutes. CI never hits this because it lints a fresh checkout.
 
-`.husky/pre-commit` runs `lint-staged`: `eslint --fix` on staged JS/TS (which formats too, via `eslint-plugin-prettier`), `stylelint --fix` then `prettier --write` on SCSS/CSS, `htmlhint-config-lint` then `prettier --write` on HTML, and `prettier --write` on JSON and Markdown.
+There is no pre-commit hook: CI is the only gate. `npm run prettier` runs `prettier --check .` and is a step in the `Lint` job, covering the files eslint and stylelint don't format (Markdown, JSON, YAML, HTML). Fix with `npx prettier --write .`, `npx eslint --fix .` and `npx stylelint --fix "src/**/*.scss"`.
 
 ## Deployment
 
@@ -52,6 +53,12 @@ Merging to `master` triggers `.github/workflows/firebase-hosting-merge.yml`, whi
 
 So the directory name is the most that can live in `PAGES`. A name with no matching directory fails when the route is first rendered, not at module load; the smoke tests catch it, but nothing catches it at compile time, so check the spelling.
 
+**Blog posts** are MDX folders: `src/posts/<slug>/index.mdx`, with the post's images and videos beside it. Each starts by importing its media and exporting `meta` (`title`, `date` as YYYY-MM-DD, `summary`, optional `image: { src, alt }`), then the body in Markdown. Adding the folder is the whole job: the `/blog` index, the `/blog/:slug` route, the sitemap and the smoke tests all follow. The title comes from `meta`, so the body starts below it, not with a `#` heading.
+
+`@mdx-js/rollup` compiles posts at build time (`enforce: 'pre'` in `vite.config.ts`, ahead of the React plugin). TypeScript can't see inside `.mdx`, so `src/posts/index.ts` checks each `meta` when the blog loads and throws on a bad one, which the smoke tests catch; an MDX syntax error or a missing import fails the build. Prettier formats `.mdx`; eslint does not lint it.
+
+`POST_COMPONENTS` in `src/pages/BlogPost/postComponents.tsx` is what MDX renders Markdown syntax as: `[text](url)` goes through `ExternalLink` or `InternalLink`, so links in posts route like any other. That map only replaces Markdown syntax, never a JSX tag written in the post: a literal `<a>` or `<video>` stays a bare element. So posts use the capitalized components the map also provides (`<Video src={clip} controls />`, which adds `preload="metadata"`), and local media is imported (`import clip from './demo.mp4'`), never referenced by relative path: Markdown `![alt](./x.webp)` throws, because the built site would 404 it.
+
 **`src/routes/pages.ts` must never reference a page component** — not a static import, not JSX, not even a `() => import('../pages/Home')` loader. `vite.config.ts` imports this file to build the sitemap, and any of those pulls the component graph into Vite's config bundler, which has no SCSS loader and fails to load the config outright. That constraint is the entire reason the two files are split. `NotFound` is deliberately absent from `PAGES` (it belongs in neither the nav nor the sitemap); `routes/index.tsx` adds it as the `*` route.
 
 **Render tree.** `src/index.tsx` mounts `StrictMode > RouterProvider`. There is deliberately **no `Suspense` at the root**: the only lazy things are pages, and a root boundary sits above `App`, so a loading page chunk takes `NavBar` down with it. The single boundary lives in `ContentPortal`, wrapping the outlet inside `.Content`, and sits _inside_ the `CSSTransition` so the outgoing page still fades rather than being swapped for the spinner. `tests/smoke.spec.ts` stalls the About chunk with `page.route` and asserts the spinner and nav are on screen together.
@@ -64,11 +71,12 @@ Don't re-add a root boundary "just in case". A suspension with no boundary above
 
 ## Conventions
 
+- **Links always go through `InternalLink` or `ExternalLink`**, which carry the shared `link` mixin. There is no global `a` style, so a bare `<a>` renders unstyled.
 - **Components are directories**: `ComponentName/index.tsx` + `ComponentName/index.scss`, default-exporting the component. `src/components/index.ts` re-exports them as named exports, so import from `'../../components'`, not the individual paths.
 - **`import-x/no-default-export` is an eslint error** for plain `.ts`/`.js` files, and turned off for `*.tsx`, `*.jsx`, `*.d.ts`, and `*.config.*`. That is the reason for the default-export-plus-barrel pattern above.
 - **Shared prop type**: `ComponentProps` (`className?`, `children`) in `src/components/types.ts`. Components that take a `className` compose it with `clsx('BaseClass', className)`; the SCSS then styles modifiers as `&.small`, `&.subtitle`, etc.
 - **SCSS**: `src/_common.scss` holds the colors, fonts, `link` mixin, and the `$tablet`/`$desktop` breakpoints. Use those in native range media queries (`@media (width >= common.$tablet) and (width < common.$desktop)`) rather than hardcoding pixel widths. No sass `loadPaths` are configured, so it is imported by relative depth — `@use "../common"`, `@use "../../common"` — and referenced namespaced (`common.$bg-color`).
-- **Headings**: `Header` renders an `h1` by default. Pass `as="h2"` through `as="h6"` for headings within a page (project titles are `h2`). It only renders headings: a subtitle is not one, so Home uses a plain `<p>`. Its `font-weight: normal` keeps the look of the old `<header>` element it replaced.
+- **Headings**: `Header` renders an `h1` by default. Pass `as="h2"` through `as="h6"` for headings within a page (project titles are `h2`). It only renders headings: a subtitle is not one, so Home uses a plain `<p>`. It is semibold and pure white; body text defaults to the softer `$text-color-soft`, set on `.App`.
 - **React Router 8 has no `react-router-dom`.** Import `RouterProvider` from `react-router/dom` and everything else from `react-router`.
 - **Class names match component names** (`.NavBar`, `.Header`, `.Project`). There is no CSS-modules or scoping layer, so keep them unique.
 

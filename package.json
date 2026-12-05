@@ -8,7 +8,9 @@
     "@ledhed2222/htmlhint-config": "^1.1.0",
     "@ledhed2222/prettier-config": "^1.1.0",
     "@ledhed2222/stylelint-config": "^2.0.0",
+    "@mdx-js/rollup": "^3.1.1",
     "@playwright/test": "^1.65.1",
+    "@types/mdx": "^2.0.14",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -17,8 +19,6 @@
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-prettier": "^5.5.7",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.6.3",
     "prettier": "^3.10.1",
     "sass": "^1.108.2",
     "stylelint": "^18.1.0",
@@ -42,23 +42,11 @@
     "lint": "eslint .",
     "stylelint": "stylelint \"src/**/*.scss\"",
     "htmlhint": "htmlhint-config-lint index.html",
+    "prettier": "prettier --check .",
     "test": "playwright test",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
-    "prepare": "husky"
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json"
   },
   "prettier": "@ledhed2222/prettier-config",
-  "lint-staged": {
-    "*.{js,jsx,ts,tsx}": "eslint --fix",
-    "*.{scss,css}": [
-      "stylelint --fix",
-      "prettier --write"
-    ],
-    "*.{json,md}": "prettier --write",
-    "*.html": [
-      "htmlhint-config-lint",
-      "prettier --write"
-    ]
-  },
   "engines": {
     "node": ">=24",
     "npm": ">=8.0.0"

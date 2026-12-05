@@ -1,6 +1,9 @@
+@use '../../common';
+
 .Header {
   font-size: 30px;
-  font-weight: normal;
+  font-weight: 600;
+  color: common.$text-color;
   margin: auto;
   margin-bottom: 30px;
 
