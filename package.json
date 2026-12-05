@@ -17,8 +17,6 @@
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-prettier": "^5.5.7",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.6.3",
     "marked": "^18.4.0",
     "prettier": "^3.10.1",
     "sass": "^1.108.2",
@@ -43,23 +41,11 @@
     "lint": "eslint .",
     "stylelint": "stylelint \"src/**/*.scss\"",
     "htmlhint": "htmlhint-config-lint index.html",
+    "prettier": "prettier --check .",
     "test": "playwright test",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
-    "prepare": "husky"
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json"
   },
   "prettier": "@ledhed2222/prettier-config",
-  "lint-staged": {
-    "*.{js,jsx,ts,tsx}": "eslint --fix",
-    "*.{scss,css}": [
-      "stylelint --fix",
-      "prettier --write"
-    ],
-    "*.{json,md}": "prettier --write",
-    "*.html": [
-      "htmlhint-config-lint",
-      "prettier --write"
-    ]
-  },
   "engines": {
     "node": ">=24",
     "npm": ">=8.0.0"

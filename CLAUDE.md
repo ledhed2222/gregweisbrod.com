@@ -10,6 +10,7 @@ npm run typecheck  # tsc -p tsconfig.json && tsc -p tsconfig.node.json
 npm run lint       # eslint .
 npm run stylelint  # stylelint on src/**/*.scss
 npm run htmlhint   # htmlhint on index.html, the only HTML source
+npm run prettier   # prettier --check . (CI runs it; --write to fix)
 npm run test       # playwright test (integration; builds + previews first)
 npm run build      # npm run typecheck && vite build -> build/
 npm run preview    # serve the production build
@@ -23,11 +24,11 @@ Playwright's `webServer` runs `npm run build && npm run preview`, so tests hit t
 
 Locator gotcha: Playwright's text engine does not match inside `<noscript>`, so `getByText` finds nothing there even when the element is present and visible — locate by id or CSS instead.
 
-CI (Node 24) runs eslint, stylelint, htmlhint, and typecheck in `.github/workflows/lint.yml` and the integration tests in `.github/workflows/test.yml`; both run on every pull request, and the test workflow re-runs on each push to a PR branch (the `pull_request` event's `synchronize` type) with `concurrency` cancelling the superseded run. The `master` ruleset requires the `Lint` and `Integration tests` checks by job name, so renaming either job blocks every merge. CodeQL runs separately in `.github/workflows/codeql.yml` and is not required.
+CI (Node 24) runs eslint, stylelint, htmlhint, prettier, and typecheck in `.github/workflows/lint.yml` and the integration tests in `.github/workflows/test.yml`; both run on every pull request, and the test workflow re-runs on each push to a PR branch (the `pull_request` event's `synchronize` type) with `concurrency` cancelling the superseded run. The `master` ruleset requires the `Lint` and `Integration tests` checks by job name, so renaming either job blocks every merge. CodeQL runs separately in `.github/workflows/codeql.yml` and is not required.
 
 `eslint.config.js` must keep ignoring `test-results/`, `playwright-report/`, and `blob-report/`. Flat config does not read `.gitignore`, and linting the trace-viewer bundles inside `playwright-report/` hangs eslint for minutes. CI never hits this because it lints a fresh checkout.
 
-`.husky/pre-commit` runs `lint-staged`: `eslint --fix` on staged JS/TS (which formats too, via `eslint-plugin-prettier`), `stylelint --fix` then `prettier --write` on SCSS/CSS, `htmlhint-config-lint` then `prettier --write` on HTML, and `prettier --write` on JSON and Markdown.
+There is no pre-commit hook: CI is the only gate. `npm run prettier` runs `prettier --check .` and is a step in the `Lint` job, covering the files eslint and stylelint don't format (Markdown, JSON, YAML, HTML). Fix with `npx prettier --write .`, `npx eslint --fix .` and `npx stylelint --fix "src/**/*.scss"`.
 
 ## Deployment
 
