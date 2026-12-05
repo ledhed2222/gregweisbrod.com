@@ -1,5 +1,10 @@
-import { Header, InternalLink, Paragraph } from '../../components'
-import { POSTS, formatDate } from '../../posts'
+import {
+  FormattedDate,
+  Header,
+  InternalLink,
+  Paragraph,
+} from '../../components'
+import { POSTS } from '../../posts'
 
 import './index.scss'
 
@@ -13,7 +18,7 @@ export default function Blog() {
             <Header as="h2" className="small">
               <InternalLink to={`/blog/${slug}`}>{title}</InternalLink>
             </Header>
-            <time dateTime={date}>{formatDate(date)}</time>
+            <FormattedDate date={date} />
             <Paragraph>{summary}</Paragraph>
           </li>
         ))}
