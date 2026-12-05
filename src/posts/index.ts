@@ -6,8 +6,9 @@ export interface CompiledPost {
   readonly html: string
 }
 
-// ponytail: eager glob puts every post in one chunk; switch to a lazy glob
-// once there are enough posts for that to matter.
+// Eager, so every post's full text ships in one chunk with the blog pages.
+// Split bodies into lazy imports once there are enough posts for that to
+// matter.
 const MODULES = import.meta.glob<CompiledPost>('./*.md', {
   eager: true,
   import: 'default',
