@@ -10,5 +10,6 @@ export interface Page {
 export const PAGES: readonly Page[] = [
   { path: '/', routeName: 'Home', component: 'Home' },
   { path: '/projects', routeName: 'Projects', component: 'Projects' },
+  { path: '/blog', routeName: 'Blog', component: 'Blog' },
   { path: '/about', routeName: 'About', component: 'About' },
 ]

@@ -14,9 +14,8 @@ export default function About() {
         </span>
       </Paragraph>
       <Paragraph>
-        This site will hold various personal projects across software and music.
-        I might even add a blog in the future if I&apos;m feeling particularly
-        ambitious. Thanks for visiting!
+        This site links various personal projects across software and music.
+        Thanks for visiting!
       </Paragraph>
     </div>
   )

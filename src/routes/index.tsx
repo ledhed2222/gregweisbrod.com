@@ -18,6 +18,8 @@ function loadPage(component: string) {
 
 // NotFound is not in PAGES: it belongs in neither the nav nor the sitemap.
 const NotFound = lazy(loadPage('NotFound'))
+// Posts are not in PAGES either: the nav links only to the Blog index.
+const BlogPost = lazy(loadPage('BlogPost'))
 
 export const ROUTER = createBrowserRouter([
   {
@@ -36,6 +38,10 @@ export const ROUTER = createBrowserRouter([
           element: <Page />,
         }
       }),
+      {
+        path: '/blog/:slug',
+        element: <BlogPost />,
+      },
       {
         path: '*',
         element: <NotFound />,

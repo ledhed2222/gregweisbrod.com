@@ -37,6 +37,43 @@ for (const { path, routeName } of PAGES) {
   })
 }
 
+// Posts come from src/posts/*.md at build time, so the index is the list.
+test('every post on the blog index loads with no console errors', async ({
+  page,
+}) => {
+  const problems = collectProblems(page)
+
+  await page.goto('/blog')
+  const links = page.locator('.Blog li h2 a')
+  await expect(links.first()).toBeVisible()
+  const posts = await links.evaluateAll((anchors) =>
+    anchors.map((a) => ({
+      href: a.getAttribute('href') ?? '',
+      title: a.textContent ?? '',
+    })),
+  )
+
+  for (const { href, title } of posts) {
+    await page.goto(href)
+    await expect(
+      page.getByRole('heading', { level: 1, name: title }),
+    ).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Blog' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+  }
+
+  expect(problems).toEqual([])
+})
+
+test('an unknown post slug renders the not-found page', async ({ page }) => {
+  await page.goto('/blog/definitely-not-a-real-post')
+  await expect(
+    page.getByRole('heading', { name: 'Page not found' }),
+  ).toBeVisible()
+})
+
 test('navigating through every page in turn produces no console errors', async ({
   page,
 }) => {
